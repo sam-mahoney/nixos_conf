@@ -22,6 +22,7 @@ in
         vscodevim.vim
         ms-python.python
         ms-python.vscode-pylance
+        ms-vscode.cpptools
         anthropic.claude-code
       ];
 
