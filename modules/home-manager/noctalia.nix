@@ -55,6 +55,12 @@ in
         capsule_opacity = 1.0;
       };
 
+      # Sway (swaybg) draws the lutgen-recoloured wallpaper; without this Noctalia
+      # paints its bundled default image over it
+      wallpaper = {
+        enabled = false;
+      };
+
       notification = {
         enable_daemon = true;
       };
