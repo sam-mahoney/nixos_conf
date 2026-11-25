@@ -103,6 +103,17 @@
         });
       };
 
+      # swaylock-effects 1.7.0.0 frees a surface while its screencopy frame is
+      # still pending. An output vanishing mid-capture (kanshi on resume) then
+      # segfaults the locker and Sway leaves the session on its red failsafe.
+      swaylockFixOverlay = final: prev: {
+        swaylock-effects = prev.swaylock-effects.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [
+            ./patches/swaylock-effects-screencopy-uaf.patch
+          ];
+        });
+      };
+
       hmSpecialArgs = { inherit inputs user theme; };
 
       hmCommon = {
@@ -127,6 +138,7 @@
               nixpkgs.overlays = [
                 unstableOverlay
                 piOverlay
+                swaylockFixOverlay
               ];
               home-manager.users.${user} = import ./modules/home-manager/linux.nix;
             }

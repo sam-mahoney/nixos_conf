@@ -1,0 +1,47 @@
+--- a/main.c	2026-11-25 10:30:58.169304603 +0000
++++ b/main.c	2026-11-25 10:31:07.329658695 +0000
+@@ -245,6 +245,12 @@
+ 	swaylock_log(LOG_DEBUG, "Destroy surface for output %s", surface->output_name);
+ 
+ 	wl_list_remove(&surface->link);
++	if (surface->screencopy_frame != NULL) {
++		// A capture still in flight would otherwise report back to this
++		// surface after it has been freed.
++		zwlr_screencopy_frame_v1_destroy(surface->screencopy_frame);
++		surface->screencopy_frame = NULL;
++	}
+ 	if (surface->layer_surface != NULL) {
+ 		zwlr_layer_surface_v1_destroy(surface->layer_surface);
+ 	}
+@@ -631,6 +637,8 @@
+ 		}
+ 	}
+ 
++	zwlr_screencopy_frame_v1_destroy(frame);
++	surface->screencopy_frame = NULL;
+ 	--surface->events_pending;
+ }
+ 
+@@ -642,6 +650,8 @@
+ 	surface->state->args.screenshots = false;
+ 	surface->state->args.fade_in = 0; // Fade in is not possible without screenshot
+ 
++	zwlr_screencopy_frame_v1_destroy(frame);
++	surface->screencopy_frame = NULL;
+ 	--surface->events_pending;
+ }
+ 
+@@ -672,6 +682,13 @@
+ 
+ 	static bool has_printed_screencopy_error = false;
+ 	if (state->screencopy_manager) {
++		if (surface->screencopy_frame != NULL) {
++			// The output changed again before the previous capture finished.
++			// Cancel it so only one frame ever points at this surface.
++			zwlr_screencopy_frame_v1_destroy(surface->screencopy_frame);
++			surface->screencopy_frame = NULL;
++			--surface->events_pending;
++		}
+ 		surface->screencopy_frame = zwlr_screencopy_manager_v1_capture_output(
+ 				state->screencopy_manager, false, surface->output);
+ 		zwlr_screencopy_frame_v1_add_listener(surface->screencopy_frame,
