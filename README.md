@@ -22,13 +22,14 @@
 
 # Nix Configuration
 
-One flake, three machines.
+One flake, four machines.
 
 | Host | Machine | System | Rebuild |
 |------|---------|--------|---------|
 | `helios` | Dell Precision 5570 laptop | NixOS | `sudo nixos-rebuild switch --flake .#helios` |
 | `apollo` | AMD 9950X + RTX 5080 desktop | NixOS | `sudo nixos-rebuild switch --flake .#apollo` |
-| `halcyon` | MacBook Pro 16 | nix-darwin | `darwin-rebuild switch --flake .#halcyon` |
+| `halcyon` | MacBook Pro 16 (M3 Max) | nix-darwin | `darwin-rebuild switch --flake .#halcyon` |
+| `selene` | MacBook Pro 14 (M4 Pro) | nix-darwin | `darwin-rebuild switch --flake .#selene` |
 
 Sway on Linux, AeroSpace on macOS. Ghostty + tmux, Neovim, Oxocarbon theme.
 
@@ -78,4 +79,4 @@ git config core.hooksPath .githooks        # once per clone: gitleaks pre-commit
 
 NixOS: install as usual, clone this repo, replace `hosts/<host>/hardware.nix` with the output of `nixos-generate-config --show-hardware-config`, then `sudo nixos-install --flake .#<host>`.
 
-macOS: install Nix, clone, `darwin-rebuild switch --flake .#halcyon`.
+macOS: install Nix, clone, `darwin-rebuild switch --flake .#<host>`.

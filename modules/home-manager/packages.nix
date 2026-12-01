@@ -126,10 +126,7 @@ let
     wineWowPackages.stable
   ];
 
-  # Local LLM inference (Metal on Apple Silicon); managed as a launchd agent
-  # in modules/darwin/llama-cpp.nix.
   darwinOnlyPackages = with pkgs; [
-    llama-cpp
     # Docker CLI; on Linux virtualisation.docker (modules/nixos/services.nix) provides it.
     docker_29
     # Lightweight Linux VMs (Virtualization.framework); `limactl start`, then `lima` or ssh.

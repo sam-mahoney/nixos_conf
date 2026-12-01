@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 let
   host = "halcyon";
@@ -14,4 +14,20 @@ in
     hostName = host;
     localHostName = host;
   };
+
+  environment.systemPackages = with pkgs; [
+    discord
+    anki-bin
+  ];
+
+  homebrew.casks = [
+    "hammerspoon"
+    "anytype"
+    "mullvad-vpn"
+    "notion"
+    "balenaetcher"
+    "cold-turkey-blocker"
+    "wifiman"
+    "timing"
+  ];
 }
