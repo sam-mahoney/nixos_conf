@@ -30,4 +30,8 @@ in
     "wifiman"
     "timing"
   ];
+
+  homebrew.masApps = {
+    Xcode = 497799835;
+  };
 }
