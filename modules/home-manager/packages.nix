@@ -137,11 +137,11 @@ in
 {
   home.packages =
     sharedPackages
-    ++ lib.optionals pkgs.stdenv.isLinux linuxOnlyPackages
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxOnlyPackages
     ++ lib.optionals isApollo apolloOnlyPackages
-    ++ lib.optionals pkgs.stdenv.isDarwin darwinOnlyPackages;
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinOnlyPackages;
 
-  programs.chromium = lib.mkIf pkgs.stdenv.isLinux {
+  programs.chromium = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     package = pkgs.ungoogled-chromium;
     extensions = [
@@ -149,7 +149,7 @@ in
     ];
   };
 
-  xdg.mimeApps = lib.mkIf pkgs.stdenv.isLinux {
+  xdg.mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     defaultApplications = {
       "text/html" = [ "firefox.desktop" ];

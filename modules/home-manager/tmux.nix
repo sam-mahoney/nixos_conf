@@ -3,7 +3,7 @@
 let
   p = theme.palette;
   # These binds load after tmux-yank and replace its auto-detected command, so pick per platform
-  copyCmd = if pkgs.stdenv.isDarwin then "pbcopy" else "wl-copy";
+  copyCmd = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else "wl-copy";
 in
 {
   programs.tmux = {

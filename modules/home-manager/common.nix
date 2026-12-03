@@ -16,10 +16,10 @@
 
   home.username = user;
   home.homeDirectory =
-    if pkgs.stdenv.isDarwin then "/Users/${user}" else "/home/${user}";
+    if pkgs.stdenv.hostPlatform.isDarwin then "/Users/${user}" else "/home/${user}";
   home.stateVersion = "25.11";
 
-  programs.firefox.enable = pkgs.stdenv.isLinux;
+  programs.firefox.enable = pkgs.stdenv.hostPlatform.isLinux;
   programs.firefox.configPath = ".mozilla/firefox";
 
   home.file.".steampipe/config/aws.spc".text = ''

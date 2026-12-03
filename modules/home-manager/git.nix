@@ -2,11 +2,11 @@
 
 let
   hostName = osConfig.networking.hostName or "";
-  isHelios = pkgs.stdenv.isLinux && hostName == "helios";
+  isHelios = pkgs.stdenv.hostPlatform.isLinux && hostName == "helios";
   isWork = builtins.elem hostName [ "helios" "selene" ];
   personalKey = "~/.ssh/${hostName}_personal_ed25519";
   workKey = "~/.ssh/${hostName}_ed25519";
-  keychainOpts = lib.optionalString pkgs.stdenv.isDarwin " -o AddKeysToAgent=yes -o IgnoreUnknown=UseKeychain -o UseKeychain=yes";
+  keychainOpts = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin " -o AddKeysToAgent=yes -o IgnoreUnknown=UseKeychain -o UseKeychain=yes";
   sshWith = key: "ssh -i ${key} -o IdentitiesOnly=yes${keychainOpts}";
 in
 {
@@ -40,9 +40,9 @@ in
   
   # Linux only: on darwin this agent would shadow macOS's Keychain-backed
   # ssh-agent, which is what remembers key passphrases across logins.
-  services.ssh-agent.enable = pkgs.stdenv.isLinux;
+  services.ssh-agent.enable = pkgs.stdenv.hostPlatform.isLinux;
 
-  programs.ssh = lib.mkIf pkgs.stdenv.isLinux {
+  programs.ssh = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     enableDefaultConfig = false;
 
