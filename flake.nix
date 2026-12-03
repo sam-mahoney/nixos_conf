@@ -205,5 +205,6 @@
       nixosConfigurations.apollo = mkLinuxHost "apollo";
 
       darwinConfigurations.halcyon = mkDarwinHost "halcyon";
+      darwinConfigurations.selene = mkDarwinHost "selene";
     };
 }

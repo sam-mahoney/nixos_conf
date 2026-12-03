@@ -35,6 +35,8 @@ let
   '';
 in
 {
+  environment.systemPackages = [ pkgs.llama-cpp ];
+
   launchd.user.agents.llama-cpp = {
     serviceConfig = {
       ProgramArguments = [ (toString router) ];

@@ -6,9 +6,7 @@ let
     ghostty-bin # config lives in modules/home-manager/ghostty.nix
     hidden-bar
     slack
-    anki-bin
     spotify
-    discord
     _1password-cli
   ];
 in
@@ -146,24 +144,13 @@ in
     ];
     casks = [
       "claude"
-      "hammerspoon"
       "maccy"
-      "anytype"
-      "mullvad-vpn"
-      "notion"
       "the-unarchiver"
-      "balenaetcher"
-      "cold-turkey-blocker"
       "1password"
-      "wifiman"
       "zed"
-      "timing"
       "firefox" # Home Manager's programs.firefox is Linux-only (common.nix)
     ];
     taps = [ ];
-    masApps = {
-      Xcode = 497799835;
-    };
   };
 
   # === Cleanup unwanted login items ===

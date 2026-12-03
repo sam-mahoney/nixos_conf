@@ -3,6 +3,11 @@
 let
   hostName = osConfig.networking.hostName or "";
   isHelios = pkgs.stdenv.isLinux && hostName == "helios";
+  isWork = builtins.elem hostName [ "helios" "selene" ];
+  personalKey = "~/.ssh/${hostName}_personal_ed25519";
+  workKey = "~/.ssh/${hostName}_ed25519";
+  keychainOpts = lib.optionalString pkgs.stdenv.isDarwin " -o AddKeysToAgent=yes -o IgnoreUnknown=UseKeychain -o UseKeychain=yes";
+  sshWith = key: "ssh -i ${key} -o IdentitiesOnly=yes${keychainOpts}";
 in
 {
   programs.git = {
@@ -16,10 +21,10 @@ in
         email = "mahoney@cmui.co.uk";
       };
 
-      core.sshCommand = lib.mkIf isHelios "ssh -i ~/.ssh/helios_personal_ed25519 -o IdentitiesOnly=yes";
+      core.sshCommand = lib.mkIf isWork (sshWith personalKey);
     };
 
-    includes = lib.optionals isHelios [
+    includes = lib.optionals isWork [
       {
         condition = "gitdir:~/cydar/";
         contents = {
@@ -27,7 +32,7 @@ in
             name = "Sam Mahoney";
             email = "sam.mahoney@cydar.co.uk";
           };
-          core.sshCommand = "ssh -i ~/.ssh/helios_ed25519 -o IdentitiesOnly=yes";
+          core.sshCommand = sshWith workKey;
         };
       }
     ];
@@ -59,8 +64,8 @@ in
       Type = "oneshot";
       ExecStart = let
         script = pkgs.writeShellScript "ssh-add-keys" ''
-          ${pkgs.openssh}/bin/ssh-add ~/.ssh/helios_personal_ed25519 2>/dev/null || true
-          ${pkgs.openssh}/bin/ssh-add ~/.ssh/helios_ed25519 2>/dev/null || true
+          ${pkgs.openssh}/bin/ssh-add ${personalKey} 2>/dev/null || true
+          ${pkgs.openssh}/bin/ssh-add ${workKey} 2>/dev/null || true
         '';
       in "${script}";
       Environment = "SSH_AUTH_SOCK=%t/ssh-agent";
