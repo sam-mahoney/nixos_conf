@@ -30,7 +30,12 @@ in
       };
 
       # Sway adds outer on top of inner at screen edges, so subtract to match AeroSpace
-      gaps = { inner = theme.gaps.inner; outer = theme.gaps.outer - theme.gaps.inner; };
+      gaps = {
+        inner = theme.gaps.inner;
+        outer = theme.gaps.outer - theme.gaps.inner;
+        # No gaps when a workspace shows a single window
+        smartGaps = true;
+      };
 
       window = {
         titlebar = false;
