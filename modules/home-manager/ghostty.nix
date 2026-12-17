@@ -55,9 +55,8 @@ in
     systemd.enable = false;
 
     themes.oxocarbon = {
-      # True black so OLED pixels switch off where the terminal is opaque
+      # True black so OLED pixels switch off
       background = p.black;
-      # Brighter foreground keeps text legible over a see-through background
       foreground = p.fg_bright;
       cursor-color = p.blue;
       cursor-text = p.bg;
@@ -72,13 +71,10 @@ in
       font-family = theme.fonts.mono;
       font-size = 12;
 
-      # Only the default background goes translucent; apps that paint their
-      # own bg (nvim, herdr) must use NONE/default to stay see-through.
+      # Solid black. nvim and herdr leave their backgrounds unpainted (NONE/reset), so they
+      # show this too; lowering it makes all three translucent together.
       # macOS only applies a change after Ghostty fully restarts (close and reopen windows)
-      background-opacity = 0.4;
-      # Blur intensity, honoured on macOS (20 is Ghostty's default; Alacritty's was fixed at 80).
-      # On Linux SwayFX does the blur instead (modules/home-manager/sway.nix).
-      background-blur = 20;
+      background-opacity = 1.0;
 
       window-padding-x = 4;
       window-padding-y = 4;

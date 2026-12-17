@@ -2,8 +2,8 @@
 
 let
   p = theme.palette;
-  # Leaves the cell unpainted so Ghostty's translucent background shows through
-  transparent = "reset";
+  # Leaves the cell unpainted so Ghostty's background shows through
+  unpainted = "reset";
 in
 {
   programs.herdr = {
@@ -23,8 +23,8 @@ in
         name = "terminal";
         custom = {
           accent = p.blue;
-          panel_bg = transparent;
-          sidebar_bg = transparent;
+          panel_bg = unpainted;
+          sidebar_bg = unpainted;
           active_row_bg = p.gray5;
           selection_bg = p.gray5;
           surface0 = p.bg_alt;
