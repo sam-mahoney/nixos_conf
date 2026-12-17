@@ -43,7 +43,7 @@ in
       gc = "git commit";
       gp = "git push";
       gl = "git log --oneline --graph";
-      ta = "tmux attach -t main || tmux new -s main";
+      ta = "herdr";
       nix-clean = ''
         echo "Cleaning Nix store (keeping last 3 generations)..." && \
         if [ "$(uname)" = "Darwin" ]; then \

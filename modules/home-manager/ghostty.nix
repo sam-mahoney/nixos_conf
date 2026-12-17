@@ -9,30 +9,23 @@ let
   ansiColours =
     map (c: theme.ansi.normal.${c}) ansiOrder ++ map (c: theme.ansi.bright.${c}) ansiOrder;
 
-  # Every window opens into tmux, which provides the tabs. The first window takes the
-  # persistent "main" session (the one `ta` attaches to), so closing it keeps your tabs;
-  # extra windows get throwaway sessions that are destroyed when the window closes.
-  tmux = lib.getExe config.programs.tmux.package;
-  tmuxLauncher = pkgs.writeShellScript "ghostty-tmux" ''
-    if [ -z "$(${tmux} list-clients -t main 2>/dev/null)" ]; then
-      exec ${tmux} new-session -A -s main
-    fi
-    exec ${tmux} new-session \; set-option destroy-unattached on
-  '';
+  # Every window opens into herdr, which provides the tabs. All windows attach to the
+  # same persistent session, each with its own view, so closing a window keeps your work.
+  herdr = lib.getExe config.programs.herdr.package;
 
   # Ghostty's own tabs stay unused: AeroSpace tiles each native macOS tab as a
-  # separate window. The usual tab shortcuts send tmux keys instead (prefix Ctrl+a = \x01).
-  tmuxKey = k: "text:\\x01${k}";
+  # separate window. The usual tab shortcuts send herdr keys instead (prefix Ctrl+a = \x01).
+  prefixKey = k: "text:\\x01${k}";
   tabKeybinds =
     [
-      "ctrl+tab=${tmuxKey "n"}"
-      "ctrl+shift+tab=${tmuxKey "p"}"
+      "ctrl+tab=${prefixKey "n"}"
+      "ctrl+shift+tab=${prefixKey "p"}"
     ]
     ++ lib.optionals isDarwin (
       [
-        "super+t=${tmuxKey "c"}"
-        "super+shift+]=${tmuxKey "n"}"
-        "super+shift+[=${tmuxKey "p"}"
+        "super+t=${prefixKey "c"}"
+        "super+shift+]=${prefixKey "n"}"
+        "super+shift+[=${prefixKey "p"}"
       ]
       # Ghostty binds both the character and the physical key, so override both
       ++ lib.concatMap (
@@ -41,15 +34,15 @@ let
           k = toString n;
         in
         [
-          "super+${k}=${tmuxKey k}"
-          "super+digit_${k}=${tmuxKey k}"
+          "super+${k}=${prefixKey k}"
+          "super+digit_${k}=${prefixKey k}"
         ]
       ) (lib.range 1 9)
     )
     ++ lib.optionals isLinux [
-      "ctrl+shift+t=${tmuxKey "c"}"
-      "ctrl+page_down=${tmuxKey "n"}"
-      "ctrl+page_up=${tmuxKey "p"}"
+      "ctrl+shift+t=${prefixKey "c"}"
+      "ctrl+page_down=${prefixKey "n"}"
+      "ctrl+page_up=${prefixKey "p"}"
     ];
 in
 {
@@ -80,7 +73,7 @@ in
       font-size = 12;
 
       # Only the default background goes translucent; apps that paint their
-      # own bg (nvim, tmux) must use NONE/default to stay see-through.
+      # own bg (nvim, herdr) must use NONE/default to stay see-through.
       # macOS only applies a change after Ghostty fully restarts (close and reopen windows)
       background-opacity = 0.4;
       # Blur intensity, honoured on macOS (20 is Ghostty's default; Alacritty's was fixed at 80).
@@ -93,8 +86,8 @@ in
       window-decoration = "none";
       split-divider-color = p.gray5;
 
-      # The first surface of each window runs tmux; Ghostty splits get a plain shell
-      initial-command = "${tmuxLauncher}";
+      # The first surface of each window runs herdr; Ghostty splits get a plain shell
+      initial-command = herdr;
       # Linux defaults to one shared process, which would skip initial-command for new windows
       gtk-single-instance = false;
       keybind = tabKeybinds;

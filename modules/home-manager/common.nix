@@ -5,7 +5,7 @@
     ./packages.nix
     ./ghostty.nix
     ./zsh.nix
-    ./tmux.nix
+    ./herdr.nix
     ./neovim.nix
     ./vscode.nix
     ./git.nix

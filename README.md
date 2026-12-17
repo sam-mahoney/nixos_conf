@@ -31,7 +31,7 @@ One flake, four machines.
 | `halcyon` | MacBook Pro 16 (M3 Max) | nix-darwin | `darwin-rebuild switch --flake .#halcyon` |
 | `selene` | MacBook Pro 14 (M4 Pro) | nix-darwin | `darwin-rebuild switch --flake .#selene` |
 
-Sway on Linux, AeroSpace on macOS. Ghostty + tmux, Neovim, Oxocarbon theme.
+Sway on Linux, AeroSpace on macOS. Ghostty + herdr, Neovim, Oxocarbon theme.
 
 ## Commands
 
@@ -71,8 +71,8 @@ git config core.hooksPath .githooks        # once per clone: gitleaks pre-commit
 - macOS GUI apps must go in `nixGuiApps`, not `home.packages`, or they never reach `/Applications`.
 - helios forces the `i915` GPU driver over `xe` (external displays break otherwise) and sets `btusb.reset=0`.
 - On helios, run GPU-heavy programs with `nvidia-offload <command>`.
-- Alt is the modifier in Sway, AeroSpace and tmux's prefixless binds. tmux prefix is `Ctrl+a`, Neovim leader is `Space`.
-- Ghostty opens straight into tmux, so terminal tabs are tmux windows.
+- Alt is the modifier in Sway and AeroSpace. herdr prefix is `Ctrl+a`, Neovim leader is `Space`.
+- Ghostty opens straight into herdr, so terminal tabs are herdr tabs. Every window attaches to the same persistent session.
 - swaylock has its own palette on purpose. Everything else uses `modules/theme.nix`.
 
 ## New machine
