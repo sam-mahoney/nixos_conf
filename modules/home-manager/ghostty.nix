@@ -20,25 +20,13 @@ let
     [
       "ctrl+tab=${prefixKey "n"}"
       "ctrl+shift+tab=${prefixKey "p"}"
+      "super+t=${prefixKey "c"}"
     ]
-    ++ lib.optionals isDarwin (
-      [
-        "super+t=${prefixKey "c"}"
-        "super+shift+]=${prefixKey "n"}"
-        "super+shift+[=${prefixKey "p"}"
-      ]
-      # Ghostty binds both the character and the physical key, so override both
-      ++ lib.concatMap (
-        n:
-        let
-          k = toString n;
-        in
-        [
-          "super+${k}=${prefixKey k}"
-          "super+digit_${k}=${prefixKey k}"
-        ]
-      ) (lib.range 1 9)
-    )
+    ++ superDigits prefixKey
+    ++ lib.optionals isDarwin [
+      "super+shift+]=${prefixKey "n"}"
+      "super+shift+[=${prefixKey "p"}"
+    ]
     ++ lib.optionals isLinux [
       "ctrl+shift+t=${prefixKey "c"}"
       "ctrl+page_down=${prefixKey "n"}"
@@ -50,36 +38,62 @@ let
     [
       "ctrl+tab=next_tab"
       "ctrl+shift+tab=previous_tab"
+      "super+t=new_tab"
     ]
-    ++ lib.optionals isDarwin (
-      [
-        "super+t=new_tab"
-        "super+shift+]=next_tab"
-        "super+shift+[=previous_tab"
-      ]
-      ++ lib.concatMap (
-        n:
-        let
-          k = toString n;
-        in
-        [
-          "super+${k}=goto_tab:${k}"
-          "super+digit_${k}=goto_tab:${k}"
-        ]
-      ) (lib.range 1 9)
-    )
+    ++ superDigits (k: "goto_tab:${k}")
+    ++ lib.optionals isDarwin [
+      "super+shift+]=next_tab"
+      "super+shift+[=previous_tab"
+    ]
     ++ lib.optionals isLinux [
       "ctrl+shift+t=new_tab"
       "ctrl+page_down=next_tab"
       "ctrl+page_up=previous_tab"
     ];
+
+  # Ghostty binds both the character and the physical key, so override both
+  superDigits =
+    action:
+    lib.concatMap (
+      n:
+      let
+        k = toString n;
+      in
+      [
+        "super+${k}=${action k}"
+        "super+digit_${k}=${action k}"
+      ]
+    ) (lib.range 1 9);
+
+  # Holding Super (Cmd on macOS) stands in for the herdr prefix, the way Alt drives
+  # the window manager. Values are the key herdr expects after its prefix.
+  superKeys = {
+    # Move between panes
+    "h" = "h";
+    "j" = "j";
+    "k" = "k";
+    "l" = "l";
+    # Resize
+    "shift+h" = "H";
+    "shift+j" = "J";
+    "shift+k" = "K";
+    "shift+l" = "L";
+    # Zoom, go to, open notification, sidebar
+    "z" = "z";
+    "g" = "g";
+    "o" = "o";
+    "b" = "b";
+  };
+  superKeybinds = lib.mapAttrsToList (trigger: k: "super+${trigger}=${prefixKey k}") superKeys;
+  # Plain windows have no herdr to receive them
+  superUnbinds = map (trigger: "super+${trigger}=unbind") (lib.attrNames superKeys);
 in
 {
   # Loaded on top of the main config by Alt+Shift+Enter (sway.nix, aerospace.nix):
   # an ordinary shell instead of herdr. The empty value resets initial-command.
   xdg.configFile."ghostty/plain".text = ''
     initial-command =
-    ${lib.concatMapStringsSep "\n" (k: "keybind = ${k}") nativeTabKeybinds}
+    ${lib.concatMapStringsSep "\n" (k: "keybind = ${k}") (nativeTabKeybinds ++ superUnbinds)}
   '';
 
   programs.ghostty = {
@@ -122,7 +136,7 @@ in
       initial-command = herdr;
       # Linux defaults to one shared process, which would skip initial-command for new windows
       gtk-single-instance = false;
-      keybind = tabKeybinds;
+      keybind = tabKeybinds ++ superKeybinds;
 
       copy-on-select = "clipboard";
 
