@@ -1,9 +1,47 @@
-{ pkgs, theme, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  theme,
+  ...
+}:
 
 let
   p = theme.palette;
   # Leaves the cell unpainted so Ghostty's background shows through
   unpainted = "reset";
+
+  # herdr's focus_pane_* actions stop at the edge of the screen and have no wrap option.
+  # This moves focus the same way, but at the edge jumps to the far pane on the other side.
+  focusWrap = pkgs.writeShellApplication {
+    name = "herdr-focus-wrap";
+    runtimeInputs = [
+      config.programs.herdr.package
+      pkgs.jq
+    ];
+    text = ''
+      dir="$1" back="$2" pane="$HERDR_ACTIVE_PANE_ID"
+      neighbour() {
+        herdr pane neighbor --direction "$1" --pane "$2" \
+          | jq -r '.result.neighbor.neighbor_pane_id // empty'
+      }
+      if [ -n "$(neighbour "$dir" "$pane")" ]; then
+        exec herdr pane focus --direction "$dir" --pane "$pane"
+      fi
+      # Walk to the far side, then focus it from the pane beside it
+      beside=""
+      while next="$(neighbour "$back" "$pane")" && [ -n "$next" ]; do
+        beside="$pane" pane="$next"
+      done
+      [ -z "$beside" ] || exec herdr pane focus --direction "$back" --pane "$beside"
+    '';
+  };
+  focusKey = key: dir: back: {
+    key = "prefix+${key}";
+    type = "shell";
+    command = "${lib.getExe focusWrap} ${dir} ${back}";
+    description = "focus pane ${dir}, wrapping";
+  };
 in
 {
   programs.herdr = {
@@ -84,6 +122,18 @@ in
           "prefix+backslash"
         ];
         split_horizontal = "prefix+minus";
+
+        # h/j/k/l move between panes and wrap round (see focusWrap)
+        focus_pane_left = "";
+        focus_pane_down = "";
+        focus_pane_up = "";
+        focus_pane_right = "";
+        command = [
+          (focusKey "h" "left" "right")
+          (focusKey "j" "down" "up")
+          (focusKey "k" "up" "down")
+          (focusKey "l" "right" "left")
+        ];
 
         # Shift+h/j/k/l resizes; herdr's default for these is swapping panes
         resize_pane_left = "prefix+shift+h";
