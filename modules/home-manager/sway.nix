@@ -114,6 +114,8 @@ in
         in {
           # Launchers
           "${mod}+Return" = "exec ${terminal}";
+          # Plain shell without herdr (see ghostty.nix)
+          "${mod}+Shift+Return" = "exec ${terminal} --config-file=${config.xdg.configHome}/ghostty/plain";
           "${mod}+Shift+b" = "exec firefox";
           "${mod}+d" = "exec noctalia msg panel-toggle launcher";
 

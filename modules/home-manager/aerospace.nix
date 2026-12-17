@@ -1,4 +1,4 @@
-{ theme, ... }:
+{ config, theme, ... }:
 
 {
   home.file.".aerospace.toml".text = ''
@@ -37,6 +37,8 @@
 
     [mode.main.binding]
     alt-enter = 'exec-and-forget open -na Ghostty'
+    # Plain shell without herdr (see ghostty.nix)
+    alt-shift-enter = 'exec-and-forget open -na Ghostty --args --config-file=${config.xdg.configHome}/ghostty/plain'
     alt-shift-b = 'exec-and-forget open -a Firefox'
 
     alt-q = 'close'

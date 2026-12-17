@@ -72,7 +72,7 @@ git config core.hooksPath .githooks        # once per clone: gitleaks pre-commit
 - helios forces the `i915` GPU driver over `xe` (external displays break otherwise) and sets `btusb.reset=0`.
 - On helios, run GPU-heavy programs with `nvidia-offload <command>`.
 - Alt is the modifier in Sway and AeroSpace. herdr prefix is `Ctrl+a`, Neovim leader is `Space`.
-- Ghostty opens straight into herdr, so terminal tabs are herdr tabs. Every window attaches to the same persistent session.
+- Ghostty opens straight into herdr, so terminal tabs are herdr tabs. Every window attaches to the same persistent session. `Alt+Shift+Enter` opens a plain shell instead.
 - swaylock has its own palette on purpose. Everything else uses `modules/theme.nix`.
 
 ## New machine

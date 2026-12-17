@@ -44,8 +44,44 @@ let
       "ctrl+page_down=${prefixKey "n"}"
       "ctrl+page_up=${prefixKey "p"}"
     ];
+
+  # The same shortcuts on Ghostty's own tabs, for plain windows without herdr.
+  nativeTabKeybinds =
+    [
+      "ctrl+tab=next_tab"
+      "ctrl+shift+tab=previous_tab"
+    ]
+    ++ lib.optionals isDarwin (
+      [
+        "super+t=new_tab"
+        "super+shift+]=next_tab"
+        "super+shift+[=previous_tab"
+      ]
+      ++ lib.concatMap (
+        n:
+        let
+          k = toString n;
+        in
+        [
+          "super+${k}=goto_tab:${k}"
+          "super+digit_${k}=goto_tab:${k}"
+        ]
+      ) (lib.range 1 9)
+    )
+    ++ lib.optionals isLinux [
+      "ctrl+shift+t=new_tab"
+      "ctrl+page_down=next_tab"
+      "ctrl+page_up=previous_tab"
+    ];
 in
 {
+  # Loaded on top of the main config by Alt+Shift+Enter (sway.nix, aerospace.nix):
+  # an ordinary shell instead of herdr. The empty value resets initial-command.
+  xdg.configFile."ghostty/plain".text = ''
+    initial-command =
+    ${lib.concatMapStringsSep "\n" (k: "keybind = ${k}") nativeTabKeybinds}
+  '';
+
   programs.ghostty = {
     enable = true;
     # On macOS nix-darwin installs Ghostty.app (nixGuiApps in modules/darwin/system.nix) so it
