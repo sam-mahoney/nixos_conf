@@ -59,6 +59,17 @@ in
         # Agent finished or needs input: toast inside herdr, no sound
         toast.delivery = "herdr";
         sound.enabled = false;
+        # Agents that need attention sort to the top of the sidebar
+        agent_panel_sort = "priority";
+        # Claude Code puts its current task in the terminal title; show that, not just "claude"
+        sidebar.agents.rows_by_agent.claude = [
+          [
+            "state_icon"
+            "workspace"
+            "tab"
+          ]
+          [ "terminal_title_stripped" ]
+        ];
       };
 
       # Unlisted actions keep herdr's defaults, which already match the old tmux
