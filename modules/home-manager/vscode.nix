@@ -138,7 +138,7 @@ in
         "telemetry.telemetryLevel" = "off";
         "redhat.telemetry.enabled" = false;
         "update.mode" = "none";
-        "extensions.autoUpdate" = false;
+        "extensions.autoUpdate" = "off";
         "extensions.autoCheckUpdates" = false;
 
         # GitLens: inline blame is the single most useful reading aid; code
