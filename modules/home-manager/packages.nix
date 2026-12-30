@@ -100,6 +100,7 @@ let
     spotify
     zed-editor
     slack
+    obsidian
     anki-bin
     iotop
     iftop

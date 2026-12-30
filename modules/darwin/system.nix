@@ -5,6 +5,7 @@ let
     aerospace
     ghostty-bin # config lives in modules/home-manager/ghostty.nix
     hidden-bar
+    obsidian
     slack
     spotify
     _1password-cli
